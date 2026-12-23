@@ -1,169 +1,77 @@
-# Cloud Computing
+# Cloud Computing — Quản lý công việc cá nhân
 
-A personal task management web app for a university Cloud Computing course.
+Ứng dụng cho phép mỗi người đăng ký, đăng nhập, tạo và quản lý công việc riêng.
+Bạn có thể đặt hạn hoàn thành, chỉnh sửa mô tả, đánh dấu hoàn thành và lọc danh sách theo trạng thái.
 
-Users can register, sign in, create, view, update and delete tasks, and filter
-tasks by status (pending or completed). Data is stored in MySQL.
+## Chạy bằng Docker Compose
 
-## Tech stack
+Mở Docker hoặc OrbStack rồi chạy các lệnh dưới đây từ thư mục chứa [compose.yaml](./compose.yaml).
+Docker sẽ build cả giao diện React và máy chủ NestJS. Bạn không cần cài Node.js, pnpm hay MySQL trên máy.
 
-- Backend: NestJS (TypeScript, ESM), TypeORM with explicit migrations,
-  class-validator DTOs, `@nestjs/config`, `@nestjs/jwt`, `@nestjs/terminus`
-- Frontend: React, Vite, Tailwind CSS and shadcn/ui, with React Router,
-  TanStack Query, React Hook Form and Zod; served by the NestJS app in production
-- Database: MySQL 8.4
-- Auth: JWT bearer tokens, bcrypt password hashing
-- Tooling: pnpm, Vitest, Oxlint, Oxfmt, Docker Compose
+### Thiết lập lần đầu
 
-## Project structure
-
-The repository is a pnpm workspace; packages are listed in
-[pnpm-workspace.yaml](./pnpm-workspace.yaml).
-
-```text
-apps/api/       NestJS backend (@cloud-computing/api)
-  src/          One module per feature: auth, users, tasks, health; database
-  test/         End-to-end tests
-apps/web/       React frontend (@cloud-computing/web)
-  src/features/ Pages, API calls and hooks per feature: auth, tasks
-  src/components/ui/  shadcn/ui components
-docs/           Earlier design notes and verification records
-compose.yaml    MySQL, migration and app services
-Dockerfile      Multi-stage production image
-```
-
-Scripts in the root `package.json` run the matching script in each app. To run
-any other script in one app, use `pnpm --filter <package name> <script>`.
-
-## Run locally
-
-Requirements: Node.js and pnpm versions from `devEngines` in
-[package.json](./package.json), and Docker.
-
-1. Copy `.env.example` to `.env` and replace the placeholder passwords,
-   `JWT_SECRET` and `SEED_PASSWORD`.
-2. Install dependencies, start MySQL, apply migrations and load sample data:
-
-   ```sh
-   pnpm install --frozen-lockfile
-   docker compose up -d --wait database
-   pnpm db:migrate
-   pnpm db:seed
-   ```
-
-3. Start the app:
-
-   ```sh
-   pnpm build
-   pnpm start
-   ```
-
-   Open <http://localhost:3000>.
-
-For development, run `pnpm dev` (backend with watch mode, port 3000) and
-`pnpm dev:web` (frontend on <http://localhost:5173>, proxying `/api` and
-`/health` to the backend).
-
-## Run with Docker
+Nếu đã có `.env`, hãy giữ nguyên file đó. Nếu chưa có, sao chép [cấu hình mẫu](./.env.example).
 
 ```sh
-docker compose up -d --build --wait
-docker compose exec app node dist/database/seed.js   # optional sample data
-curl http://localhost:3000/health
+cp -n .env.example .env
 ```
 
-`up` builds the `cloud-computing:1.0.0` image and starts three services:
+Mở `.env` và điền ba giá trị riêng biệt cho `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD` và
+`JWT_SECRET`. Bạn có thể chạy `openssl rand -hex 32` một lần cho mỗi giá trị.
+Nếu muốn tạo dữ liệu mẫu, điền thêm `SEED_PASSWORD` dài từ 8 đến 72 byte.
+Giữ các giá trị này trên máy cá nhân và không đưa `.env` lên Git.
 
-- `database`: MySQL, reachable from the host only on `127.0.0.1:${MYSQL_PORT}`.
-- `migrate`: applies pending migrations once MySQL is healthy, then exits.
-- `app`: starts after `migrate` succeeds and listens on `${PORT}` (default `3000`).
-  Its health check calls `/health`, so `--wait` returns once the app and the
-  database both answer.
-
-Run the same `up` command to deploy a new version; migrations run before the
-new app container starts. If `migrate` fails, `app` does not start; read the
-error with `docker compose logs migrate`. The seed command needs
-`SEED_PASSWORD` in `.env`.
-
-`database` and `app` restart automatically when they crash or the Docker daemon
-restarts. `docker compose down` stops the services and keeps the database volume.
-`docker compose down --volumes` also deletes the data.
-
-## Configuration
-
-Sample values are in [.env.example](./.env.example). The app loads `.env` from
-the project root; variables already set in the environment take precedence.
-
-| Variable                       | Purpose                                     |
-| ------------------------------ | ------------------------------------------- |
-| `PORT`                         | HTTP port (default `3000`)                  |
-| `MYSQL_HOST`, `MYSQL_PORT`     | Database host and port                      |
-| `MYSQL_DATABASE`               | Database name                               |
-| `MYSQL_USER`, `MYSQL_PASSWORD` | Application database account                |
-| `MYSQL_ROOT_PASSWORD`          | Used only to initialize the MySQL container |
-| `JWT_SECRET`                   | Token signing key (required)                |
-| `JWT_EXPIRES_IN`               | Token lifetime in seconds (default `3600`)  |
-| `SEED_PASSWORD`                | Password for sample accounts, 8–72 bytes    |
-
-Never commit `.env` files or real credentials.
-
-## API
-
-| Endpoint                                   | Purpose                                              |
-| ------------------------------------------ | ---------------------------------------------------- |
-| `POST /api/auth/register`                  | Create an account                                    |
-| `POST /api/auth/login`                     | Returns `accessToken`, `expiresIn` and the user      |
-| `GET /api/tasks?status=pending\|completed` | List your tasks by due date, undated tasks last      |
-| `POST /api/tasks`                          | Create a task                                        |
-| `GET\|PATCH\|DELETE /api/tasks/:id`        | Read, update or delete one of your tasks             |
-| `GET /health`                              | `200` when the database answers a ping, `503` if not |
-
-Every `/api/tasks` route requires an `Authorization: Bearer <accessToken>`
-header. Request bodies are validated by the DTOs in `apps/api/src/*/dto/`;
-errors use the standard NestJS shape `{ statusCode, message, error }`.
-
-## Database
-
-The schema is created by migrations in `apps/api/src/database/migrations/`
-and mapped by the TypeORM entities. Schema synchronization is disabled and the
-app does not run migrations on startup; locally run `pnpm db:migrate`, and with
-Docker Compose the `migrate` service runs them.
-
-| Command           | Purpose                                                                                     |
-| ----------------- | ------------------------------------------------------------------------------------------- |
-| `pnpm db:migrate` | Apply pending migrations                                                                    |
-| `pnpm db:revert`  | Revert the latest migration (may delete data)                                               |
-| `pnpm db:seed`    | Create sample accounts `alice.seed@example.test` and `bob.seed@example.test`; safe to rerun |
-
-The MySQL server must use UTC (`default-time-zone='+00:00'`); the Compose service
-already does.
-
-## Tests and checks
-
-| Command             | Purpose                     |
-| ------------------- | --------------------------- |
-| `pnpm test`         | Unit tests in both apps     |
-| `pnpm test:e2e`     | End-to-end tests with MySQL |
-| `pnpm lint`         | Type-aware lint             |
-| `pnpm format:check` | Check formatting            |
-
-End-to-end tests run against a separate database whose name ends in `_test`;
-they delete all of its data. Create `.env.test` from `.env.example` with that
-database name and a free `MYSQL_PORT`, then run:
+### Khởi động
 
 ```sh
-docker compose -p cloud-db-test --env-file .env.test up -d --wait database
-pnpm test:e2e
-docker compose -p cloud-db-test --env-file .env.test down --volumes
+docker compose up -d --wait
 ```
 
-`pnpm test:e2e` reads `.env.test` on top of `.env` and applies the migrations itself.
+Mở [ứng dụng](http://localhost:3000) để đăng ký tài khoản. Kiểm tra kết nối MySQL tại
+[/health](http://localhost:3000/health). Nếu đã đổi `PORT`, dùng cổng tương ứng trong cả hai URL.
 
-## Logs
+Compose khởi động MySQL (`database`), cập nhật cấu trúc dữ liệu (`migrate`) rồi chạy
+ứng dụng (`app`). Khi thành công, `migrate` hiển thị `Exited (0)`, còn `database` và
+`app` hiển thị `healthy`. Hai dịch vụ này có chính sách tự khởi động lại `unless-stopped`.
 
-The app logs to stdout. With Docker Compose: `docker compose logs -f app`.
+### Các lệnh thường dùng
 
-## Contributing
+| Mục đích                                    | Lệnh                                                 |
+| ------------------------------------------- | ---------------------------------------------------- |
+| Xem trạng thái cả ba container              | `docker compose ps -a`                               |
+| Build lại và chạy sau khi cập nhật mã nguồn | `docker compose up -d --build --wait`                |
+| Tạo tài khoản và công việc mẫu              | `docker compose exec app node dist/database/seed.js` |
+| Theo dõi log ứng dụng                       | `docker compose logs -f app`                         |
+| Xem lỗi khi cập nhật cơ sở dữ liệu          | `docker compose logs migrate`                        |
+| Dừng ứng dụng và giữ dữ liệu                | `docker compose down`                                |
 
-Work items are tracked in the **Điện toán đám mây** project on Plane. Read
-[AGENTS.md](./AGENTS.md) for the workflow, branch naming and review rules.
+Hai tài khoản mẫu là `alice.seed@example.test` và `bob.seed@example.test`. Mật khẩu được
+lấy từ `SEED_PASSWORD` khi tạo tài khoản. Chạy lại lệnh sẽ bỏ qua tài khoản đã tồn tại.
+
+**Lưu ý về dữ liệu.** MySQL lưu dữ liệu trong volume `mysql_data`. Đổi mật khẩu trong
+`.env` không đổi mật khẩu của tài khoản MySQL đã được tạo. Lệnh `docker compose down --volumes`
+sẽ xóa cả volume và dữ liệu.
+
+## Cấu trúc dự án
+
+Hai ứng dụng dùng chung một [pnpm workspace](./pnpm-workspace.yaml).
+Trong bản build production, NestJS phục vụ cả giao diện React và API trên cùng một cổng.
+
+| Đường dẫn                                                    | Nội dung                                                                     |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| [apps/api/src/](./apps/api/src/)                             | Các module NestJS xử lý tài khoản, xác thực, công việc và trạng thái dịch vụ |
+| [apps/api/src/database/](./apps/api/src/database/)           | Cấu hình TypeORM, migration và dữ liệu mẫu cho MySQL 8.4                     |
+| [apps/api/test/](./apps/api/test/)                           | Kiểm thử toàn bộ API với MySQL                                               |
+| [apps/web/src/features/](./apps/web/src/features/)           | Giao diện đăng nhập, đăng ký và quản lý công việc                            |
+| [apps/web/src/components/ui/](./apps/web/src/components/ui/) | Các thành phần giao diện dùng chung                                          |
+| [Dockerfile](./Dockerfile)                                   | Quy trình build và đóng gói ứng dụng                                         |
+| [compose.yaml](./compose.yaml)                               | Cấu hình MySQL, migration và ứng dụng trên máy cá nhân                       |
+| [docs/](./docs/)                                             | Tài liệu kỹ thuật và hồ sơ kiểm thử                                          |
+
+## Tài liệu
+
+- [API và xác thực](./docs/api.md)
+- [Phát triển, cấu hình và kiểm thử](./docs/development.md)
+- [Hồ sơ kiểm thử các phiên bản cũ](./docs/archive/) — một số lệnh và đường dẫn đã thay đổi.
+
+Nhóm theo dõi công việc trên Plane trong dự án **Điện toán đám mây**.

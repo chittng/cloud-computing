@@ -170,6 +170,7 @@ Trong bản build production, NestJS phục vụ cả giao diện React và API 
 
 ## Tài liệu
 
+- [Sơ đồ quan hệ dữ liệu (ERD) và luồng dữ liệu giữa React, NestJS và MySQL](./docs/data-flow.md)
 - [API và xác thực](./docs/api.md)
 - [Phát triển, cấu hình và kiểm thử](./docs/development.md)
 - [Kết quả kiểm thử trên máy cá nhân, gồm T4 về lưu trữ dữ liệu](./docs/test-results.md)

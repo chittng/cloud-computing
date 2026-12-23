@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="title desc">
+  <title id="title">Quan hệ giữa tài khoản và công việc</title>
+  <desc id="desc">Mỗi tài khoản có từ 0 đến nhiều công việc. Khóa ngoại tasks.user_id tham chiếu users.id. Mỗi công việc thuộc đúng một tài khoản.</desc>
+  <rect width="1280" height="720" fill="#f7fafc"/>
+  <text x="44" y="59" font-family="Arial, sans-serif" fill="#162d44" font-size="34" font-weight="bold">Quan hệ giữa tài khoản và công việc</text>
+  <text x="1236" y="56" text-anchor="end" font-family="Arial, sans-serif" fill="#205198" font-size="21" font-weight="bold">ERD  /  MySQL 8.4</text>
+  <!-- Offset the tables by one row to align the two related keys. -->
+  <g transform="translate(44 150)">
+    <rect width="476" height="374" rx="13" fill="white" stroke="#cbd7e4"/>
+    <path fill="#214d85" d="M0 62V13Q0 0 13 0H463Q476 0 476 13V62Z"/>
+    <text x="22" y="40" font-family="Arial, sans-serif" fill="white" font-size="27" font-weight="bold">users</text>
+    <text x="454" y="39" font-family="Arial, sans-serif" fill="white" font-size="20" text-anchor="end">Tài khoản</text>
+    <rect x="1" y="62" width="474" height="52" fill="#e7f0ff"/>
+    <path d="M0 114H476M0 166H476M0 218H476M0 270H476M0 322H476" stroke="#dbe4ed" fill="none"/>
+    <g>
+      <text x="22" y="95" font-family="'Courier New', monospace" fill="#162d44" font-size="21" font-weight="bold">id</text>
+      <text x="22" y="147" font-family="'Courier New', monospace" fill="#162d44" font-size="21" font-weight="bold">email</text>
+      <text x="22" y="199" font-family="'Courier New', monospace" fill="#162d44" font-size="21" font-weight="bold">password</text>
+      <text x="22" y="251" font-family="'Courier New', monospace" fill="#162d44" font-size="21" font-weight="bold">display_name</text>
+      <text x="22" y="303" font-family="'Courier New', monospace" fill="#162d44" font-size="21" font-weight="bold">created_at</text>
+      <text x="22" y="355" font-family="'Courier New', monospace" fill="#162d44" font-size="21" font-weight="bold">updated_at</text>
+    </g>
+    <g>
+      <text x="214" y="95" font-family="'Courier New', monospace" fill="#435970" font-size="21">BIGINT</text>
+      <text x="214" y="147" font-family="'Courier New', monospace" fill="#435970" font-size="21">VARCHAR(255)</text>
+      <text x="214" y="199" font-family="'Courier New', monospace" fill="#435970" font-size="21">VARCHAR(255)</text>
+      <text x="214" y="251" font-family="'Courier New', monospace" fill="#435970" font-size="21">VARCHAR(100)</text>
+      <text x="214" y="303" font-family="'Courier New', monospace" fill="#435970" font-size="21">DATETIME</text>
+      <text x="214" y="355" font-family="'Courier New', monospace" fill="#435970" font-size="21">DATETIME</text>
+    </g>
+    <g>
+      <text x="431" y="94" font-family="Arial, sans-serif" fill="#205198" font-size="17" font-weight="bold" text-anchor="middle">PK</text>
+      <text x="431" y="146" font-family="Arial, sans-serif" fill="#205198" font-size="17" font-weight="bold" text-anchor="middle">UK</text>
+      <text x="431" y="250" font-family="Arial, sans-serif" fill="#536b7e" font-size="17" font-weight="normal" text-anchor="middle">NULL</text>
+    </g>
+  </g>
+  <g transform="translate(760 98)">
+    <rect width="476" height="478" rx="13" fill="white" stroke="#cbd7e4"/>
+    <path fill="#09695f" d="M0 62V13Q0 0 13 0H463Q476 0 476 13V62Z"/>
+    <text x="22" y="40" font-family="Arial, sans-serif" fill="white" font-size="27" font-weight="bold">tasks</text>
+    <text x="454" y="39" font-family="Arial, sans-serif" fill="white" font-size="20" text-anchor="end">Công việc</text>
+    <rect x="1" y="114" width="474" height="52" fill="#e1f6ef"/>
+    <path d="M0 114H476M0 166H476M0 218H476M0 270H476M0 322H476M0 374H476M0 426H476" stroke="#dbe4ed" fill="none"/>
+    <g>
+      <text x="22" y="95" font-family="'Courier New', monospace" fill="#162d44" font-size="21" font-weight="bold">id</text>
+      <text x="22" y="147" font-family="'Courier New', monospace" fill="#162d44" font-size="21" font-weight="bold">user_id</text>
+      <text x="22" y="199" font-family="'Courier New', monospace" fill="#162d44" font-size="21" font-weight="bold">title</text>
+      <text x="22" y="251" font-family="'Courier New', monospace" fill="#162d44" font-size="21" font-weight="bold">description</text>
+      <text x="22" y="303" font-family="'Courier New', monospace" fill="#162d44" font-size="21" font-weight="bold">due_date</text>
+      <text x="22" y="355" font-family="'Courier New', monospace" fill="#162d44" font-size="21" font-weight="bold">status</text>
+      <text x="22" y="407" font-family="'Courier New', monospace" fill="#162d44" font-size="21" font-weight="bold">created_at</text>
+      <text x="22" y="459" font-family="'Courier New', monospace" fill="#162d44" font-size="21" font-weight="bold">updated_at</text>
+    </g>
+    <g>
+      <text x="214" y="95" font-family="'Courier New', monospace" fill="#435970" font-size="21">BIGINT</text>
+      <text x="214" y="147" font-family="'Courier New', monospace" fill="#435970" font-size="21">BIGINT</text>
+      <text x="214" y="199" font-family="'Courier New', monospace" fill="#435970" font-size="21">VARCHAR(255)</text>
+      <text x="214" y="251" font-family="'Courier New', monospace" fill="#435970" font-size="21">TEXT</text>
+      <text x="214" y="303" font-family="'Courier New', monospace" fill="#435970" font-size="21">DATE</text>
+      <text x="214" y="355" font-family="'Courier New', monospace" fill="#435970" font-size="21">VARCHAR(20)</text>
+      <text x="214" y="407" font-family="'Courier New', monospace" fill="#435970" font-size="21">DATETIME</text>
+      <text x="214" y="459" font-family="'Courier New', monospace" fill="#435970" font-size="21">DATETIME</text>
+    </g>
+    <g>
+      <text x="431" y="94" font-family="Arial, sans-serif" fill="#205198" font-size="17" font-weight="bold" text-anchor="middle">PK</text>
+      <text x="431" y="146" font-family="Arial, sans-serif" fill="#205198" font-size="17" font-weight="bold" text-anchor="middle">FK</text>
+      <text x="431" y="250" font-family="Arial, sans-serif" fill="#536b7e" font-size="17" font-weight="normal" text-anchor="middle">NULL</text>
+      <text x="431" y="302" font-family="Arial, sans-serif" fill="#536b7e" font-size="17" font-weight="normal" text-anchor="middle">NULL</text>
+    </g>
+  </g>
+  <g stroke="#314f6b" stroke-width="2.5" fill="none">
+    <path d="M520 238H760M537 225V251M546 225V251M760 223L733 238L760 253"/>
+    <circle cx="721" cy="238" r="9" fill="#f7fafc"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="541" y="211" font-family="Arial, sans-serif" fill="#205198" font-size="21" font-weight="bold">1</text>
+    <text x="730" y="211" font-family="Arial, sans-serif" fill="#205198" font-size="21" font-weight="bold">0..*</text>
+    <text x="640" y="272" font-family="Arial, sans-serif" fill="#162d44" font-size="21">sở hữu</text>
+  </g>
+  <path d="M44 616H1236" stroke="#dbe4ed" fill="none"/>
+  <text x="44" y="671" font-family="Arial, sans-serif" fill="#162d44" font-size="21"><tspan font-weight="bold" fill="#205198">PK</tspan>   Khóa chính</text>
+  <text x="312" y="671" font-family="Arial, sans-serif" fill="#162d44" font-size="21"><tspan font-weight="bold" fill="#205198">UK</tspan>   Khóa duy nhất</text>
+  <text x="621" y="671" font-family="Arial, sans-serif" fill="#162d44" font-size="21"><tspan font-weight="bold" fill="#205198">FK</tspan>   Khóa ngoại</text>
+  <text x="908" y="671" font-family="Arial, sans-serif" fill="#162d44" font-size="21"><tspan font-weight="bold" fill="#205198">NULL</tspan>   Cho phép thiếu giá trị</text>
+</svg>

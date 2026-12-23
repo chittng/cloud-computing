@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="title desc">
+  <title id="title">Luồng dữ liệu khi đăng nhập và tạo công việc</title>
+  <desc id="desc">React gửi thông tin đăng nhập tới NestJS để lấy JWT. NestJS kiểm tra tài khoản, ghi công việc vào MySQL theo ID chủ sở hữu trong JWT rồi trả kết quả. React tải lại danh sách của người dùng.</desc>
+  <rect width="1280" height="720" fill="#f7fafc"/>
+  <text x="44" y="53" text-anchor="start" font-family="Arial, sans-serif" font-weight="bold" font-size="34" fill="#162d44">Đăng nhập và tạo công việc</text>
+  <path d="M817 46h62" stroke="#214d85" stroke-width="2.5"/>
+  <text x="894" y="53" text-anchor="start" font-family="Arial, sans-serif" font-weight="normal" font-size="20" fill="#214d85">Yêu cầu</text>
+  <path d="M1032 46h62" stroke="#09695f" stroke-width="2.5" stroke-dasharray="8 5"/>
+  <text x="1109" y="53" text-anchor="start" font-family="Arial, sans-serif" font-weight="normal" font-size="20" fill="#09695f">Phản hồi</text>
+  <rect x="32" y="307" width="1216" height="235" rx="14" fill="#e9f1fa"/>
+  <g>
+    <rect x="32" y="82" width="252" height="56" rx="11" fill="#214d85"/>
+    <text x="158" y="118" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="23" fill="white">React · Trình duyệt</text>
+    <path d="M158 138V708" stroke="#a3b7ca" stroke-width="2" stroke-dasharray="6 6"/>
+  </g>
+  <g>
+    <rect x="514" y="82" width="252" height="56" rx="11" fill="#162d44"/>
+    <text x="640" y="118" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="23" fill="white">NestJS · API</text>
+    <path d="M640 138V708" stroke="#a3b7ca" stroke-width="2" stroke-dasharray="6 6"/>
+  </g>
+  <g>
+    <rect x="996" y="82" width="252" height="56" rx="11" fill="#09695f"/>
+    <text x="1122" y="118" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="23" fill="white">MySQL 8.4</text>
+    <path d="M1122 138V708" stroke="#a3b7ca" stroke-width="2" stroke-dasharray="6 6"/>
+  </g>
+  <g>
+    <text x="399" y="169" text-anchor="middle" font-family="Arial, sans-serif" font-weight="normal" font-size="21" fill="#214d85">POST /api/auth/login · Email và mật khẩu</text>
+    <path d="M158 178H628" stroke="#214d85" stroke-width="2.5"/>
+    <path d="M640 178l-15 -7v14Z" fill="#214d85"/>
+  </g>
+  <g>
+    <text x="881" y="206" text-anchor="middle" font-family="Arial, sans-serif" font-weight="normal" font-size="21" fill="#214d85">Tìm tài khoản theo email</text>
+    <path d="M640 215H1110" stroke="#214d85" stroke-width="2.5"/>
+    <path d="M1122 215l-15 -7v14Z" fill="#214d85"/>
+  </g>
+  <g>
+    <text x="881" y="243" text-anchor="middle" font-family="Arial, sans-serif" font-weight="normal" font-size="21" fill="#09695f">Thông tin tài khoản và bản băm mật khẩu</text>
+    <path d="M1122 252H652" stroke="#09695f" stroke-width="2.5" stroke-dasharray="8 5"/>
+    <path d="M640 252l15 -7v14Z" fill="#09695f"/>
+  </g>
+  <g>
+    <text x="399" y="280" text-anchor="middle" font-family="Arial, sans-serif" font-weight="normal" font-size="21" fill="#09695f">200 · JWT, thời hạn và thông tin tài khoản</text>
+    <path d="M640 289H170" stroke="#09695f" stroke-width="2.5" stroke-dasharray="8 5"/>
+    <path d="M158 289l15 -7v14Z" fill="#09695f"/>
+  </g>
+  <g>
+    <text x="399" y="331" text-anchor="middle" font-family="Arial, sans-serif" font-weight="normal" font-size="21" fill="#214d85">POST /api/tasks · JWT và công việc mới</text>
+    <path d="M158 340H628" stroke="#214d85" stroke-width="2.5"/>
+    <path d="M640 340l-15 -7v14Z" fill="#214d85"/>
+  </g>
+  <g>
+    <text x="881" y="368" text-anchor="middle" font-family="Arial, sans-serif" font-weight="normal" font-size="21" fill="#214d85">Tìm tài khoản theo ID và email từ JWT</text>
+    <path d="M640 377H1110" stroke="#214d85" stroke-width="2.5"/>
+    <path d="M1122 377l-15 -7v14Z" fill="#214d85"/>
+  </g>
+  <g>
+    <text x="881" y="405" text-anchor="middle" font-family="Arial, sans-serif" font-weight="normal" font-size="21" fill="#09695f">Tài khoản khớp với thông tin trong JWT</text>
+    <path d="M1122 414H652" stroke="#09695f" stroke-width="2.5" stroke-dasharray="8 5"/>
+    <path d="M640 414l15 -7v14Z" fill="#09695f"/>
+  </g>
+  <g>
+    <text x="881" y="442" text-anchor="middle" font-family="Arial, sans-serif" font-weight="normal" font-size="21" fill="#214d85">Ghi và đọc lại công việc theo user_id</text>
+    <path d="M640 451H1110" stroke="#214d85" stroke-width="2.5"/>
+    <path d="M1122 451l-15 -7v14Z" fill="#214d85"/>
+  </g>
+  <g>
+    <text x="881" y="479" text-anchor="middle" font-family="Arial, sans-serif" font-weight="normal" font-size="21" fill="#09695f">Bản ghi vừa tạo</text>
+    <path d="M1122 488H652" stroke="#09695f" stroke-width="2.5" stroke-dasharray="8 5"/>
+    <path d="M640 488l15 -7v14Z" fill="#09695f"/>
+  </g>
+  <g>
+    <text x="399" y="516" text-anchor="middle" font-family="Arial, sans-serif" font-weight="normal" font-size="21" fill="#09695f">201 · Công việc mới</text>
+    <path d="M640 525H170" stroke="#09695f" stroke-width="2.5" stroke-dasharray="8 5"/>
+    <path d="M158 525l15 -7v14Z" fill="#09695f"/>
+  </g>
+  <g>
+    <text x="399" y="567" text-anchor="middle" font-family="Arial, sans-serif" font-weight="normal" font-size="21" fill="#214d85">GET /api/tasks · JWT</text>
+    <path d="M158 576H628" stroke="#214d85" stroke-width="2.5"/>
+    <path d="M640 576l-15 -7v14Z" fill="#214d85"/>
+  </g>
+  <g>
+    <text x="881" y="604" text-anchor="middle" font-family="Arial, sans-serif" font-weight="normal" font-size="21" fill="#214d85">Kiểm tra tài khoản và lọc theo user_id</text>
+    <path d="M640 613H1110" stroke="#214d85" stroke-width="2.5"/>
+    <path d="M1122 613l-15 -7v14Z" fill="#214d85"/>
+  </g>
+  <g>
+    <text x="881" y="641" text-anchor="middle" font-family="Arial, sans-serif" font-weight="normal" font-size="21" fill="#09695f">Các công việc của tài khoản</text>
+    <path d="M1122 650H652" stroke="#09695f" stroke-width="2.5" stroke-dasharray="8 5"/>
+    <path d="M640 650l15 -7v14Z" fill="#09695f"/>
+  </g>
+  <g>
+    <text x="399" y="678" text-anchor="middle" font-family="Arial, sans-serif" font-weight="normal" font-size="21" fill="#09695f">200 · Danh sách công việc đã cập nhật</text>
+    <path d="M640 687H170" stroke="#09695f" stroke-width="2.5" stroke-dasharray="8 5"/>
+    <path d="M158 687l15 -7v14Z" fill="#09695f"/>
+  </g>
+</svg>

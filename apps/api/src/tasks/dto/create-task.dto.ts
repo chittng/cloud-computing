@@ -7,6 +7,7 @@ import {
   IsString,
   Matches,
   MaxLength,
+  ValidateIf,
 } from "class-validator";
 import { TASK_STATUSES, type TaskStatus } from "../task.entity.ts";
 
@@ -29,7 +30,7 @@ export class CreateTaskDto {
   @IsISO8601({ strict: true }, { message: "Hạn chót không phải ngày hợp lệ" })
   dueDate?: string | null;
 
-  @IsOptional()
+  @ValidateIf((_task, value) => value !== undefined)
   @IsIn(TASK_STATUSES, { message: "Trạng thái phải là pending hoặc completed" })
   status?: TaskStatus;
 }

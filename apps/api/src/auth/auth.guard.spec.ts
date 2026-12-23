@@ -1,12 +1,26 @@
 import { type ExecutionContext, UnauthorizedException } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { JwtService } from "@nestjs/jwt";
-import { describe, expect, it } from "vitest";
+import { Test } from "@nestjs/testing";
+import { beforeAll, describe, expect, it } from "vitest";
+import { UsersService } from "../users/users.service.ts";
 import { AuthGuard } from "./auth.guard.ts";
 import { Public } from "./public.decorator.ts";
 
-const jwtService = new JwtService({ secret: "unit-test-secret" });
-const guard = new AuthGuard(jwtService, new Reflector());
+const jwtService = new JwtService({ secret: "unit-test-secret", signOptions: { expiresIn: 60 } });
+let guard: AuthGuard;
+
+beforeAll(async () => {
+  const moduleRef = await Test.createTestingModule({
+    providers: [
+      AuthGuard,
+      Reflector,
+      { provide: JwtService, useValue: jwtService },
+      { provide: UsersService, useValue: { exists: async () => true } },
+    ],
+  }).compile();
+  guard = moduleRef.get(AuthGuard);
+});
 
 class ProbeController {
   @Public()
@@ -48,5 +62,31 @@ describe("AuthGuard", () => {
 
     await expect(guard.canActivate(context)).resolves.toBe(true);
     expect(request.user).toMatchObject({ sub: 3, email: "a@example.test" });
+  });
+
+  it.each([
+    ["missing user ID", { email: "a@example.test" }],
+    ["invalid user ID", { sub: 0, email: "a@example.test" }],
+    ["missing email", { sub: 3 }],
+  ])("rejects a token with %s", async (_case, payload) => {
+    const token = await jwtService.signAsync(payload);
+    const { context } = contextFor("closed", `Bearer ${token}`);
+    await expect(guard.canActivate(context)).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
+  it("requires an expiration time", async () => {
+    const signer = new JwtService({ secret: "unit-test-secret" });
+    const token = await signer.signAsync({ sub: 3, email: "a@example.test" });
+    const { context } = contextFor("closed", `Bearer ${token}`);
+    await expect(guard.canActivate(context)).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
+  it("rejects expired tokens", async () => {
+    const token = await jwtService.signAsync(
+      { sub: 3, email: "a@example.test" },
+      { expiresIn: -1 },
+    );
+    const { context } = contextFor("closed", `Bearer ${token}`);
+    await expect(guard.canActivate(context)).rejects.toBeInstanceOf(UnauthorizedException);
   });
 });

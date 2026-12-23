@@ -7,6 +7,7 @@ import {
 import { Reflector } from "@nestjs/core";
 import { JwtService } from "@nestjs/jwt";
 import type { Request } from "express";
+import { UsersService } from "../users/users.service.ts";
 import type { AuthenticatedRequest, JwtPayload } from "./current-user.decorator.ts";
 import { IS_PUBLIC_KEY } from "./public.decorator.ts";
 
@@ -16,6 +17,7 @@ export class AuthGuard implements CanActivate {
   constructor(
     private readonly jwtService: JwtService,
     private readonly reflector: Reflector,
+    private readonly users: UsersService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -29,16 +31,27 @@ export class AuthGuard implements CanActivate {
     const token = extractBearerToken(request);
     if (!token) throw new UnauthorizedException();
 
+    let payload: JwtPayload & { exp?: number };
     try {
-      request.user = await this.jwtService.verifyAsync<JwtPayload>(token);
+      payload = await this.jwtService.verifyAsync<typeof payload>(token, { algorithms: ["HS256"] });
     } catch {
       throw new UnauthorizedException();
     }
+    if (
+      !Number.isSafeInteger(payload.sub) ||
+      payload.sub <= 0 ||
+      typeof payload.email !== "string" ||
+      !payload.email ||
+      !Number.isFinite(payload.exp) ||
+      !(await this.users.exists(payload.sub, payload.email))
+    ) {
+      throw new UnauthorizedException();
+    }
+    request.user = { sub: payload.sub, email: payload.email };
     return true;
   }
 }
 
 function extractBearerToken(request: Request): string | undefined {
-  const [type, token] = request.headers.authorization?.split(" ") ?? [];
-  return type === "Bearer" ? token : undefined;
+  return /^Bearer +([^\s]+)$/i.exec(request.headers.authorization ?? "")?.[1];
 }

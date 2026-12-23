@@ -7,6 +7,10 @@ import { User } from "./user.entity.ts";
 export class UsersService {
   constructor(@InjectRepository(User) private readonly users: Repository<User>) {}
 
+  exists(id: number, email: string): Promise<boolean> {
+    return this.users.existsBy({ id, email });
+  }
+
   /** Includes the password hash, which is not selected by default. */
   findByEmailWithPassword(email: string): Promise<User | null> {
     return this.users.findOne({

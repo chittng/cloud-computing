@@ -93,6 +93,17 @@ describe("auth", () => {
       .send({ email: "alice@example.test", password: "wrong-password" })
       .expect(401);
   });
+
+  it("enforces the same password byte limit at registration and login", async () => {
+    const email = "limit@example.test";
+    const password = "á".repeat(36);
+    await http.post("/api/auth/register").send({ email, password }).expect(201);
+    await http.post("/api/auth/login").send({ email, password }).expect(200);
+    await http
+      .post("/api/auth/login")
+      .send({ email, password: password + "a" })
+      .expect(400);
+  });
 });
 
 describe("tasks", () => {
@@ -106,6 +117,13 @@ describe("tasks", () => {
   it("requires a bearer token", async () => {
     await http.get("/api/tasks").expect(401);
     await http.get("/api/tasks").set("Authorization", "Bearer invalid").expect(401);
+    await http.get("/api/tasks").set("Authorization", `Bearer ${token} extra`).expect(401);
+  });
+
+  it("rejects a session after the user has been deleted", async () => {
+    await app.get(DataSource).query("DELETE FROM users WHERE email = ?", ["alice@example.test"]);
+    await http.get("/api/tasks").set(auth()).expect(401);
+    await http.post("/api/tasks").set(auth()).send({ title: "Draft" }).expect(401);
   });
 
   it("creates, reads, updates and deletes a task", async () => {
@@ -172,17 +190,47 @@ describe("tasks", () => {
     await http.get("/api/tasks/abc").set(auth()).expect(400);
   });
 
+  it("allows clearing optional fields but rejects null titles and statuses", async () => {
+    const created = await http
+      .post("/api/tasks")
+      .set(auth())
+      .send({ title: "Draft", description: "Notes", dueDate: "2026-11-20" })
+      .expect(201);
+    const path = `/api/tasks/${created.body.id}`;
+    await http.patch(path).set(auth()).send({ title: null }).expect(400);
+    await http.patch(path).set(auth()).send({ status: null }).expect(400);
+    await http.post("/api/tasks").set(auth()).send({ title: "Draft", status: null }).expect(400);
+    const updated = await http
+      .patch(path)
+      .set(auth())
+      .send({ description: null, dueDate: null })
+      .expect(200);
+    expect(updated.body).toMatchObject({
+      title: "Draft",
+      status: "pending",
+      description: null,
+      dueDate: null,
+    });
+  });
+
   it("hides other users' tasks", async () => {
-    const created = await http.post("/api/tasks").set(auth()).send({ title: "Private" });
+    const created = await http
+      .post("/api/tasks")
+      .set(auth())
+      .send({ title: "Private" })
+      .expect(201);
     const otherToken = await signUp("bob@example.test");
     const other = { Authorization: `Bearer ${otherToken}` };
     const path = `/api/tasks/${created.body.id}`;
 
+    await http.post("/api/tasks").set(other).send({ title: "Draft", userId: 1 }).expect(400);
+    await http.patch(path).set(auth()).send({ userId: 1 }).expect(400);
     expect((await http.get("/api/tasks").set(other).expect(200)).body).toEqual([]);
     await http.get(path).set(other).expect(404);
     await http.patch(path).set(other).send({ title: "Taken" }).expect(404);
     await http.delete(path).set(other).expect(404);
-    await http.get(path).set(auth()).expect(200);
+    const original = await http.get(path).set(auth()).expect(200);
+    expect(original.body).toMatchObject({ title: "Private", status: "pending" });
   });
 });
 

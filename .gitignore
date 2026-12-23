@@ -1,12 +1,33 @@
+# Cấu hình cá nhân và thông tin đăng nhập
+.env
+.env.*
+*.env
+!/.env.example
+.aws/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Dữ liệu cục bộ và trạng thái Terraform
+backups/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+
+# Thư viện, kết quả build và kiểm thử
 node_modules/
-
-.DS_Store
-
-/.idea/
-
+.pnpm-store/
 dist/
 coverage/
 *.tsbuildinfo
-.env
-.env.*
-!.env.example
+*.log
+*.log.*
+
+# Hệ điều hành và trình soạn thảo
+.DS_Store
+.idea/
+.vscode/

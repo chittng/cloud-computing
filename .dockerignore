@@ -1,29 +1,40 @@
-# Dependency and build artifacts
+# Chỉ gửi mã ứng dụng và các tệp pnpm cần cho Dockerfile.
+**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!apps/api/**
+!apps/web/**
+
+# Loại trừ cấu hình cá nhân và thông tin đăng nhập trong từng ứng dụng.
+**/.env
+**/.env.*
+**/*.env
+**/*.local
+**/.npmrc
+**/.aws
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/backups
+
+# Loại trừ dữ liệu tạo trên máy cá nhân.
 **/node_modules
+**/.pnpm-store
 **/dist
 **/coverage
 **/*.tsbuildinfo
+**/*.log
+**/*.log.*
+**/.DS_Store
+**/.idea
+**/.vscode
+**/.git
 
-# Sensitive files and credentials
-.env
-.env.*
-*.env
-*.local
-
-# Version control and editor
-.git
-.gitignore
-.gitattributes
-.DS_Store
-.idea
-.vscode
-
-# Test suites and documentation
+# Kiểm thử không thuộc bản build production.
 apps/api/test
-docs
-
-# Logs and linter configurations
-*.log
-npm-debug.log*
-pnpm-debug.log*
-.oxlintrc.json
+apps/web/src/test
+**/*.spec.ts
+**/*.test.tsx
+**/vitest.config*.ts

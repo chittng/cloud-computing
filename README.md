@@ -56,6 +56,25 @@ lấy từ `SEED_PASSWORD` khi tạo tài khoản. Chạy lại lệnh sẽ bỏ
 `.env` không đổi mật khẩu của tài khoản MySQL đã được tạo. Lệnh `docker compose down --volumes`
 sẽ xóa cả volume và dữ liệu.
 
+## Tìm một yêu cầu trong log (T7)
+
+Gọi API danh sách công việc khi chưa đăng nhập để tạo một lỗi HTTP 401 có thể kiểm tra lại.
+
+```sh
+curl -i http://localhost:3000/api/tasks
+```
+
+Sao chép giá trị của header `X-Request-Id` trong phản hồi. Thay `MA_YEU_CAU` bằng giá trị đó
+để tìm đúng dòng log của yêu cầu vừa gửi.
+
+```sh
+docker compose logs --no-log-prefix app | grep -F 'MA_YEU_CAU'
+```
+
+Dòng JSON tương ứng có `method` là `GET`, `route` là `/api/tasks`, `statusCode` là `401`
+và `level` là `warn`. Trường `durationMs` cho biết thời gian xử lý tính bằng mili giây.
+Lỗi máy chủ có mức `error`. Khi chụp minh chứng, giữ lại mã yêu cầu trong cả phản hồi và log.
+
 ## Cấu trúc dự án
 
 Hai ứng dụng dùng chung một [pnpm workspace](./pnpm-workspace.yaml).

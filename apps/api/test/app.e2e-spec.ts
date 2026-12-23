@@ -4,6 +4,7 @@ import request from "supertest";
 import { DataSource } from "typeorm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { AppModule } from "../src/app.module.ts";
+import { configureHttpLogging } from "../src/logging/http-logging.ts";
 
 // These tests delete all users and tasks, so refuse to run against a non-test database.
 if (!process.env.MYSQL_DATABASE?.endsWith("_test")) {
@@ -16,6 +17,7 @@ let http: ReturnType<typeof request>;
 beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
   app = moduleRef.createNestApplication();
+  configureHttpLogging(app);
   await app.init();
   await app.get(DataSource).runMigrations();
   http = request(app.getHttpServer());

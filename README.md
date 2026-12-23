@@ -56,6 +56,41 @@ lấy từ `SEED_PASSWORD` khi tạo tài khoản. Chạy lại lệnh sẽ bỏ
 `.env` không đổi mật khẩu của tài khoản MySQL đã được tạo. Lệnh `docker compose down --volumes`
 sẽ xóa cả volume và dữ liệu.
 
+## Sao lưu và khôi phục MySQL
+
+Chạy từ thư mục gốc bằng Bash trên macOS hoặc Linux. Với dịch vụ `database` đang chạy,
+tạo bản sao lưu rồi kiểm tra khả năng khôi phục bằng [scripts/mysql.sh](./scripts/mysql.sh).
+
+```sh
+backup=$(./scripts/mysql.sh backup)
+echo "$backup"
+./scripts/mysql.sh verify "$backup"
+```
+
+Lệnh `backup` dùng `mysqldump` trong container và tạo tệp `.sql.gz` trong `backups/`.
+Lệnh `verify` khởi tạo MySQL trên volume riêng, nạp dữ liệu, xuất lại SQL và so sánh
+với bản sao lưu. Khi thấy `Verified`, kiểm tra số bản ghi của ba bảng. Script tự dọn
+môi trường kiểm tra, giữ nguyên tệp sao lưu và database của ứng dụng.
+
+Để **giữ lại database đã khôi phục**, chạy lệnh sau trong cùng cửa sổ Terminal.
+Nếu mở Terminal mới, thay `"$backup"` bằng đường dẫn tệp đã lưu.
+
+```sh
+./scripts/mysql.sh restore "$backup"
+```
+
+Sau khi đối chiếu thành công, script in tên dự án `cc-restore-...` và cổng MySQL trên
+`127.0.0.1`. Bản phục hồi dùng thông tin kết nối từ `.env` hiện tại. Ứng dụng vẫn dùng
+database gốc. Khi muốn xóa bản phục hồi, thay `TEN_DU_AN_KHOI_PHUC` bằng đúng tên
+`cc-restore-...` vừa nhận và kiểm tra tên trước khi chạy.
+
+```sh
+docker compose -p TEN_DU_AN_KHOI_PHUC down --volumes
+```
+
+Tệp sao lưu chứa dữ liệu cá nhân và bản băm mật khẩu. Tệp được nén nhưng chưa mã hóa.
+Chỉ khôi phục tệp tin cậy do script tạo. Không tải tệp lên GitHub hoặc đính kèm báo cáo.
+
 ## Tìm một yêu cầu trong log (T7)
 
 Gọi API danh sách công việc khi chưa đăng nhập để tạo một lỗi HTTP 401 có thể kiểm tra lại.

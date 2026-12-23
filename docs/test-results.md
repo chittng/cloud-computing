@@ -1,5 +1,28 @@
 # Kết quả kiểm thử
 
+## Sao lưu và khôi phục MySQL trên OrbStack
+
+**Đạt ngày 23/12/2026 với MySQL 8.4.13.** Nhóm chạy [script sao lưu](../scripts/mysql.sh)
+trên database ứng dụng và khôi phục vào dự án Compose riêng `cc-restore-20261223025505-10625`.
+MySQL của bản phục hồi dùng volume riêng và cổng `127.0.0.1:32770`.
+
+| Nội dung kiểm tra | Bản gốc | Bản khôi phục | Đối chiếu            |
+| ----------------- | ------- | ------------- | -------------------- |
+| Tài khoản         | 3       | 3             | Khớp toàn bộ bản ghi |
+| Công việc         | 2       | 2             | Khớp toàn bộ bản ghi |
+| Migration         | 3       | 3             | Khớp toàn bộ bản ghi |
+| Cột của ba bảng   | 17      | 17            | Khớp định nghĩa      |
+| Ràng buộc         | 8       | 8             | Khớp tên và loại     |
+
+Script xuất lại SQL từ bản khôi phục, sắp xếp dữ liệu theo khóa chính và so sánh với
+bản đã lưu. Khi so sánh định nghĩa cột, script bỏ qua phần khai báo `CHARACTER SET utf8mb4`
+dư thừa trước `COLLATE utf8mb4_...`. Các dòng dữ liệu được so sánh nguyên vẹn.
+Nhóm cũng truy vấn trực tiếp hai database để đối chiếu bản ghi, cột, chỉ mục và ràng buộc.
+
+Lệnh `verify` đã khôi phục thành công lần nữa và tự dọn môi trường tạm. Các trường hợp
+tệp rỗng, sai định dạng gzip, bị cắt ngắn và nội dung giải nén rỗng đều bị từ chối
+trước khi tạo container. Xem [cách chạy lại](../README.md#sao-lưu-và-khôi-phục-mysql).
+
 ## T4 — Dữ liệu sau khi tạo lại container
 
 **Đạt trên OrbStack ngày 23/12/2026, phiên bản `9081c7f`.** Cả ba container được tạo lại

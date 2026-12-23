@@ -1,5 +1,37 @@
 # Kết quả kiểm thử
 
+## T4 — Dữ liệu sau khi tạo lại container
+
+**Đạt trên OrbStack ngày 23/12/2026, phiên bản `9081c7f`.** Cả ba container được tạo lại
+và MySQL tiếp tục dùng volume `cloud-computing_mysql_data` tại `/var/lib/mysql`.
+Nhóm cần chạy lại T4 trên AWS sau khi triển khai.
+
+| Nội dung                           | Trước          | Sau            |
+| ---------------------------------- | -------------- | -------------- |
+| ID container ứng dụng              | `3355758b7140` | `70503bd4ebf8` |
+| ID container MySQL                 | `549b617e3c81` | `be65509be9ff` |
+| ID container migration             | `5556e2783a61` | `c77edecfea30` |
+| Tài khoản / công việc / migration  | 3 / 2 / 3      | 3 / 2 / 3      |
+| Công việc hiển thị cho Alice / Bob | 1 / 1          | 1 / 1          |
+| Trang chủ và `/health`             | HTTP 200       | HTTP 200       |
+
+Nhóm sắp xếp toàn bộ bản ghi của từng bảng theo ID, tính SHA-256 trên dữ liệu JSON
+và đối chiếu hai lần đo. Kết quả trùng khớp cho cả `users`, `tasks` và `migrations`.
+Cả hai tài khoản mẫu đều đăng nhập được và nhận lại đúng danh sách công việc qua API.
+Trong quá trình kiểm tra, nhóm không chạy lại seed.
+
+Để kiểm tra nhanh trên máy cá nhân, ghi lại danh sách công việc và ID các container
+trước khi chạy lệnh tạo lại. Ứng dụng sẽ tạm ngắt trong lúc khởi động.
+
+```sh
+docker compose ps -a
+docker compose up -d --force-recreate --wait --wait-timeout 180
+docker compose ps -a
+curl -fsS http://localhost:3000/health
+```
+
+Đăng nhập lại và đối chiếu danh sách công việc. Giữ nguyên volume MySQL trong suốt bài kiểm tra.
+
 ## Kiểm tra mã nguồn và kiểm thử tự động
 
 Ngày 23/12/2026, nhóm kiểm tra phiên bản `2406e03` trong Docker trên OrbStack với Node.js

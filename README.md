@@ -1,5 +1,7 @@
 # Cloud Computing — Quản lý công việc cá nhân
 
+[![CI](https://github.com/chittng/cloud-computing/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/chittng/cloud-computing/actions/workflows/ci.yml)
+
 Ứng dụng cho phép mỗi người đăng ký, đăng nhập, tạo và quản lý công việc riêng.
 Bạn có thể đặt hạn hoàn thành, chỉnh sửa mô tả, đánh dấu hoàn thành và lọc danh sách theo trạng thái.
 
@@ -55,6 +57,28 @@ lấy từ `SEED_PASSWORD` khi tạo tài khoản. Chạy lại lệnh sẽ bỏ
 **Lưu ý về dữ liệu.** MySQL lưu dữ liệu trong volume `mysql_data`. Đổi mật khẩu trong
 `.env` không đổi mật khẩu của tài khoản MySQL đã được tạo. Lệnh `docker compose down --volumes`
 sẽ xóa cả volume và dữ liệu.
+
+## Kiểm thử và build tự động
+
+[Workflow CI](./.github/workflows/ci.yml) chạy trên GitHub Actions khi có pull request
+vào `main`, khi push lên `main` hoặc khi đẩy tag phiên bản dạng `v1.0.0`.
+Bạn cũng có thể chọn **Run workflow** trong [trang CI](https://github.com/chittng/cloud-computing/actions/workflows/ci.yml).
+
+1. Kiểm tra định dạng, lint và TypeScript của cả hai ứng dụng.
+2. Chạy unit test, kiểm thử giao diện và E2E với MySQL tạm trên máy chạy CI.
+3. Build image production, khởi động hệ thống bằng Docker Compose rồi kiểm tra trang chủ và `/health`.
+
+Sau khi các bước trên thành công, bản push hoặc lần chạy thủ công lưu image trong mục
+**Artifacts** của lần chạy trong 7 ngày. Image có tag `sha-<12 ký tự đầu của commit>`
+hoặc giữ nguyên tag phiên bản khi đẩy tag Git. Pull request chỉ chạy kiểm thử và build.
+
+Tải artifact, giải nén tệp ZIP rồi chạy lệnh sau trong thư mục chứa tệp `.tar.gz`
+để nạp image vào Docker và xem tag. Workflow này chưa triển khai lên AWS.
+
+```sh
+docker image load -i cloud-computing.tar.gz
+docker image ls cloud-computing
+```
 
 ## Kiểm thử tải bằng k6
 

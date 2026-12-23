@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      MYSQL_HOST: 127.0.0.1
+      MYSQL_PORT: "3306"
+      MYSQL_DATABASE: cloud_ci_test
+      MYSQL_USER: cloud_ci
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.22.1"
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: |
+          npm install --global --allow-scripts=pnpm pnpm@12.16.1
+          pnpm install --frozen-lockfile
+
+      - name: Check formatting, lint and types
+        run: |
+          pnpm format:check
+          pnpm lint
+          pnpm --filter @cloud-computing/api exec tsc --noEmit
+          pnpm typecheck:web
+
+      - name: Run API and UI tests
+        run: pnpm test
+
+      - name: Generate temporary credentials
+        run: |
+          for key in MYSQL_PASSWORD MYSQL_ROOT_PASSWORD JWT_SECRET; do
+            value=$(openssl rand -hex 32)
+            echo "::add-mask::$value"
+            echo "$key=$value" >> "$GITHUB_ENV"
+          done
+
+      - name: Run API integration tests with MySQL
+        run: |
+          docker compose up -d --wait --wait-timeout 180 database
+          pnpm test:e2e
+
+      - name: Build and smoke-test the production image
+        run: |
+          docker compose build app
+          docker compose up -d --no-build --wait --wait-timeout 180
+          curl -fsS http://127.0.0.1:3000/health | jq -e '.status == "ok" and .info.database.status == "up"'
+          curl -fsS http://127.0.0.1:3000/ | grep -q 'id="root"'
+
+      - name: Tag and export the tested image
+        if: github.event_name != 'pull_request'
+        id: image
+        run: |
+          version="sha-${GITHUB_SHA:0:12}"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            version="$GITHUB_REF_NAME"
+          fi
+          image="cloud-computing:$version"
+          docker tag "$(docker compose images -q app)" "$image"
+          docker image save "$image" | gzip -1 > "$RUNNER_TEMP/cloud-computing.tar.gz"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Docker image: \`$image\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the versioned image
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cloud-computing-${{ steps.image.outputs.version }}
+          path: ${{ runner.temp }}/cloud-computing.tar.gz
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Show service status on failure
+        if: failure()
+        run: docker ps -a

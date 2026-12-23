@@ -1,5 +1,25 @@
 # Kết quả kiểm thử
 
+## Kiểm tra mã nguồn và kiểm thử tự động
+
+Ngày 23/12/2026, nhóm kiểm tra phiên bản `2406e03` trong Docker trên OrbStack với Node.js
+`24.22.1` và pnpm `12.16.1`. Môi trường kiểm thử dùng đủ 112 tệp Git theo dõi, gồm mã nguồn,
+cấu hình và các tệp kiểm thử mà image production loại bỏ.
+
+| Kiểm tra             | Lệnh trong Docker                                      | Kết quả                   |
+| -------------------- | ------------------------------------------------------ | ------------------------- |
+| Định dạng            | `pnpm format:check`                                    | 106 tệp đúng định dạng    |
+| Lint                 | `pnpm lint`                                            | 85 tệp, 0 lỗi, 0 cảnh báo |
+| TypeScript API       | `pnpm --filter @cloud-computing/api exec tsc --noEmit` | Đạt                       |
+| TypeScript giao diện | `pnpm typecheck:web`                                   | Đạt                       |
+| Unit test API        | `pnpm test`                                            | 20/20 đạt                 |
+| Kiểm thử giao diện   | `pnpm test`                                            | 18/18 đạt                 |
+
+Một lần chạy `pnpm test` kiểm tra cả hai ứng dụng. Các ca API bao gồm xác thực, cấu hình
+và ghi log HTTP. Giao diện có 10 ca kiểm tra đăng ký, đăng nhập và phiên người dùng, cùng
+8 ca kiểm tra quản lý công việc. Các ca giao diện dùng jsdom và API giả lập. Bộ kiểm thử
+E2E với MySQL chạy riêng bằng `pnpm test:e2e`.
+
 ## Migration và dữ liệu mẫu trên máy cá nhân
 
 Ngày 23/12/2026, nhóm kiểm tra phiên bản `b5652f7` bằng Docker Compose trên OrbStack,

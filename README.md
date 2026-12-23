@@ -95,7 +95,7 @@ Trong bản build production, NestJS phục vụ cả giao diện React và API 
 
 - [API và xác thực](./docs/api.md)
 - [Phát triển, cấu hình và kiểm thử](./docs/development.md)
-- [Kết quả kiểm thử migration và dữ liệu mẫu](./docs/test-results.md)
+- [Kết quả kiểm tra mã nguồn, API, giao diện và dữ liệu mẫu](./docs/test-results.md)
 - [Hồ sơ kiểm thử các phiên bản cũ](./docs/archive/) — một số lệnh và đường dẫn đã thay đổi.
 
 Nhóm theo dõi công việc trên Plane trong dự án **Điện toán đám mây**.

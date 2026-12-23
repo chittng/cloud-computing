@@ -45,6 +45,15 @@ services:
       retries: 30
       start_period: 20s
 
+  k6:
+    profiles: ["test"]
+    image: grafana/k6:1.6.1
+    command: ["run", "--quiet", "--no-usage-report", "/tests/tasks.js"]
+    environment:
+      SEED_PASSWORD: ${SEED_PASSWORD:-}
+    volumes:
+      - ./tests/load/tasks.js:/tests/tasks.js:ro
+
   # Applies pending migrations, then exits; the app starts only if it succeeds.
   migrate:
     <<: *app-image

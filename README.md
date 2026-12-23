@@ -56,6 +56,23 @@ lấy từ `SEED_PASSWORD` khi tạo tài khoản. Chạy lại lệnh sẽ bỏ
 `.env` không đổi mật khẩu của tài khoản MySQL đã được tạo. Lệnh `docker compose down --volumes`
 sẽ xóa cả volume và dữ liệu.
 
+## Kiểm thử tải bằng k6
+
+Khởi động ứng dụng và tạo dữ liệu mẫu theo hướng dẫn trên. Mỗi tài khoản mẫu cần có
+ít nhất một công việc và đăng nhập được bằng `SEED_PASSWORD`. Trong khi đo, giữ nguyên
+dữ liệu của hai tài khoản này.
+
+```sh
+docker compose run --rm --no-deps -T k6
+```
+
+[Kịch bản k6](./tests/load/tasks.js) chạy trong mạng Docker nội bộ, lần lượt mô phỏng
+1, 10 và 25 người dùng ảo xem và lọc công việc. Mỗi mức kéo dài 20 giây. Kết quả
+hiển thị trong Terminal sau khoảng 75 giây. Container k6 tự xóa khi chạy xong.
+Lệnh khởi động ứng dụng hằng ngày không chạy k6.
+
+Xem [kết quả và phân tích kiểm thử tải](./docs/load-test.md).
+
 ## Sao lưu và khôi phục MySQL
 
 Chạy từ thư mục gốc bằng Bash trên macOS hoặc Linux. Với dịch vụ `database` đang chạy,
@@ -124,6 +141,7 @@ Trong bản build production, NestJS phục vụ cả giao diện React và API 
 | [apps/web/src/components/ui/](./apps/web/src/components/ui/) | Các thành phần giao diện dùng chung                                          |
 | [Dockerfile](./Dockerfile)                                   | Quy trình build và đóng gói ứng dụng                                         |
 | [compose.yaml](./compose.yaml)                               | Cấu hình MySQL, migration và ứng dụng trên máy cá nhân                       |
+| [tests/load/](./tests/load/)                                 | Kịch bản kiểm thử tải API bằng k6                                            |
 | [docs/](./docs/)                                             | Tài liệu kỹ thuật và hồ sơ kiểm thử                                          |
 
 ## Tài liệu

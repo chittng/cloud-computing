@@ -1,5 +1,7 @@
 # Kết quả kiểm thử
 
+Xem thêm [kết quả kiểm thử tải API bằng k6](./load-test.md).
+
 ## Sao lưu và khôi phục MySQL trên OrbStack
 
 **Đạt ngày 23/12/2026 với MySQL 8.4.13.** Nhóm chạy [script sao lưu](../scripts/mysql.sh)

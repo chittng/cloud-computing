@@ -10,7 +10,7 @@ trong khoảng 28,67 ms hoặc nhanh hơn.
 | 10            | 771     | 38,55        | 8,19 ms  | 17,43 ms | 48,84 ms | 0        |
 | 25            | 1.914   | 95,70        | 7,57 ms  | 28,67 ms | 65,35 ms | 0        |
 
-[Đầu ra k6](./evidence/k6-local.txt) · [Kịch bản](../tests/load/tasks.js) · [Cách chạy](../README.md#kiểm-thử-tải-bằng-k6)
+[Đầu ra k6](./evidence/k6-local.txt) · [Kịch bản](../tests/load/tasks.js) · [Cách chạy](#chạy-k6-bằng-docker-compose)
 
 ## Phân tích
 
@@ -51,3 +51,16 @@ các yêu cầu đăng nhập.
 
 Log ứng dụng ghi nhận 2.765 lần đọc danh sách và 2 lần đăng nhập thành công. Tổng cộng
 2.767 yêu cầu, khớp với k6 khi tính cả bốn yêu cầu chuẩn bị.
+
+## Chạy k6 bằng Docker Compose
+
+Khởi động ứng dụng và [tạo dữ liệu mẫu](./operations.md#tạo-dữ-liệu-mẫu).
+Cả hai tài khoản mẫu cần đăng nhập được bằng `SEED_PASSWORD` và mỗi tài khoản cần có
+ít nhất một công việc. Giữ nguyên dữ liệu trong lúc đo.
+
+```sh
+docker compose run --rm --no-deps -T k6
+```
+
+Lệnh này chạy k6 trong mạng Docker nội bộ. Kết quả hiển thị trong Terminal sau khoảng
+75 giây, sau đó Docker tự xóa container k6. Lệnh khởi động ứng dụng hằng ngày bỏ qua k6.

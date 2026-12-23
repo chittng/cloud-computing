@@ -3,6 +3,17 @@
 Để chạy toàn bộ hệ thống bằng Docker, xem [README](../README.md).
 Các lệnh pnpm dưới đây dành cho người chạy mã nguồn trực tiếp từ thư mục gốc của repo.
 
+## Cấu trúc dự án
+
+Hai ứng dụng dùng chung một [pnpm workspace](../pnpm-workspace.yaml).
+
+- [API NestJS](../apps/api/src/) gồm các module xác thực, tài khoản, công việc và trạng thái
+  dịch vụ. Thư mục [database](../apps/api/src/database/) chứa cấu hình TypeORM, migration và dữ liệu mẫu.
+- Giao diện React gồm [các chức năng chính](../apps/web/src/features/) và
+  [các thành phần giao diện dùng chung](../apps/web/src/components/ui/).
+- Nhóm dùng [kiểm thử E2E](../apps/api/test/) để kiểm tra API với MySQL và
+  [kịch bản k6](../tests/load/) để kiểm thử tải.
+
 ## Cấu hình
 
 Xem [.env.example](../.env.example) để biết giá trị mặc định. Biến môi trường đã đặt
@@ -80,3 +91,25 @@ docker compose -p cloud-db-test --env-file .env.test down --volumes
 
 Vitest đọc `.env.test` và bộ kiểm thử tự chạy migration. Lệnh cuối xóa volume
 của dự án kiểm thử `cloud-db-test`.
+
+## Kiểm thử và build tự động
+
+[Workflow CI](../.github/workflows/ci.yml) chạy trên GitHub Actions khi có pull request
+vào `main`, khi push lên `main` hoặc khi đẩy tag phiên bản dạng `v1.0.0`.
+Bạn cũng có thể chọn **Run workflow** trong [trang CI](https://github.com/chittng/cloud-computing/actions/workflows/ci.yml).
+
+1. Kiểm tra định dạng, lint và TypeScript của cả hai ứng dụng.
+2. Chạy unit test, kiểm thử giao diện và E2E với MySQL tạm trên máy chạy CI.
+3. Build image production, khởi động hệ thống bằng Docker Compose rồi kiểm tra trang chủ và `/health`.
+
+Sau khi các bước trên thành công, bản push hoặc lần chạy thủ công lưu image trong mục
+**Artifacts** của lần chạy trong 7 ngày. Image có tag `sha-<12 ký tự đầu của commit>`
+hoặc giữ nguyên tag phiên bản khi đẩy tag Git. Pull request chỉ chạy kiểm thử và build.
+
+Tải artifact, giải nén tệp ZIP rồi chạy lệnh sau trong thư mục chứa tệp `.tar.gz`
+để nạp image vào Docker và xem tag. Workflow này chưa triển khai lên AWS.
+
+```sh
+docker image load -i cloud-computing.tar.gz
+docker image ls cloud-computing
+```

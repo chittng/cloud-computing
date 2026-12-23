@@ -23,7 +23,7 @@ Nhóm cũng truy vấn trực tiếp hai database để đối chiếu bản ghi
 
 Lệnh `verify` đã khôi phục thành công lần nữa và tự dọn môi trường tạm. Các trường hợp
 tệp rỗng, sai định dạng gzip, bị cắt ngắn và nội dung giải nén rỗng đều bị từ chối
-trước khi tạo container. Xem [cách chạy lại](../README.md#sao-lưu-và-khôi-phục-mysql).
+trước khi tạo container. Xem [cách chạy lại](./operations.md#sao-lưu-và-khôi-phục-mysql).
 
 ## T4 — Dữ liệu sau khi tạo lại container
 

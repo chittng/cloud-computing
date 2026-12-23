@@ -30,6 +30,10 @@ docker compose up -d --wait
 Mở [ứng dụng](http://localhost:3000) để đăng ký tài khoản. Kiểm tra kết nối MySQL tại
 [/health](http://localhost:3000/health). Nếu đã đổi `PORT`, dùng cổng tương ứng trong cả hai URL.
 
+Khi chưa có image ứng dụng trên máy, Compose build một lần từ [Dockerfile](./Dockerfile).
+Hai dịch vụ `app` và `migrate` dùng chung image này. Để chỉ build image, chạy
+`docker compose build app`.
+
 Compose khởi động MySQL (`database`), cập nhật cấu trúc dữ liệu (`migrate`) rồi chạy
 ứng dụng (`app`). Khi thành công, `migrate` hiển thị `Exited (0)`, còn `database` và
 `app` hiển thị `healthy`. Hai dịch vụ này có chính sách tự khởi động lại `unless-stopped`.

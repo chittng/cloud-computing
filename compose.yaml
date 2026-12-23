@@ -1,8 +1,6 @@
 x-app-image: &app-image
-  build:
-    context: .
-    dockerfile: Dockerfile
-  image: cloud-computing:1.0.0
+  image: cloud-computing:1.0.1
+  pull_policy: never
 
 # The app and the migration job both validate the full environment on startup.
 x-app-environment: &app-environment
@@ -59,6 +57,7 @@ services:
 
   app:
     <<: *app-image
+    build: .
     restart: unless-stopped
     ports:
       - "${PORT:-3000}:3000"
